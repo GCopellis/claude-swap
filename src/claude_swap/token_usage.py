@@ -9,7 +9,8 @@ so records are de-duplicated on ``(message.id, requestId)``.
 Attribution to accounts:
 
 - Transcripts under a ``cswap run`` session profile
-  (``<backup>/sessions/<num>-<slug>/projects``) belong to that slot outright.
+  (``<backup>/sessions/<num>-<slug>/projects``) belong to that slot outright,
+  unless the profile shares its history with the default one.
 - Transcripts under the default profile are attributed with the switch timeline
   parsed from ``claude-swap.log`` (``Switched from account X to Y``): a record
   belongs to the account that was active at its timestamp. Records older than
@@ -252,10 +253,12 @@ def transcript_roots(
 ) -> list[tuple[Path, str | None]]:
     """``(projects_dir, slot)`` pairs to scan; session profiles come first.
 
-    Session profiles are listed first so that, when ``--share-history`` links a
-    profile's ``projects/`` into the default one, the de-duplication keeps the
-    profile's exact slot instead of the timeline guess.
+    A profile whose ``projects/`` is linked into the default one (shared
+    history, the default for ``cswap run``) is left out: it holds every
+    account's transcripts, so its slot says nothing about who paid for them.
     """
+    default = config_home / "projects"
+    shared = default.resolve()
     roots: list[tuple[Path, str | None]] = []
     sessions = backup_dir / "sessions"
     try:
@@ -264,9 +267,9 @@ def transcript_roots(
         profiles = []
     for profile in profiles:
         m = _SESSION_DIR_RE.match(profile.name)
-        if m:
+        if m and (profile / "projects").resolve() != shared:
             roots.append((profile / "projects", m.group(1)))
-    roots.append((config_home / "projects", None))
+    roots.append((default, None))
     return roots
 
 

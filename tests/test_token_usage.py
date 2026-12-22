@@ -12,6 +12,7 @@ import pytest
 
 from claude_swap import cli, token_usage
 from claude_swap.switcher import ClaudeAccountSwitcher
+from claude_swap.fsutil import make_dir_link
 from claude_swap.token_usage import (
     AccountTimeline,
     SwitchEvent,
@@ -184,6 +185,17 @@ class TestIterRecords:
         recs = list(iter_records(roots))
         assert len(recs) == 1
         assert recs[0].slot == "3"
+
+    def test_profile_sharing_history_does_not_claim_the_default_transcripts(self, tmp_path):
+        default = tmp_path / "default" / "projects"
+        self._write(default / "p" / "a.jsonl", _line("2026-10-22T10:00:00Z"))
+        profile = tmp_path / "sessions" / "3-x"
+        profile.mkdir(parents=True)
+        make_dir_link(default, profile / "projects")
+
+        roots = transcript_roots(tmp_path / "default", tmp_path)
+        assert roots == [(default, None)]
+        assert [r.slot for r in iter_records(roots)] == [None]
 
     def test_window_filters_records_and_skips_old_files(self, tmp_path):
         projects = tmp_path / "projects"

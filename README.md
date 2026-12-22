@@ -246,7 +246,7 @@ Token usage by account (since 2026-10-16):
   Total                2667  5.40K   3.07M    11.29M    974.5M  988.8M
 ```
 
-Session-profile transcripts belong to their slot. Default-profile usage is attributed with the switch history in `claude-swap.log`: each response goes to the account that was active when it was made. The log rotates (1 MB × 3), so usage older than the oldest logged switch is attributed to that switch's *from* account. Only local Claude Code usage is counted — other machines and claude.ai chat are not.
+Transcripts of a session profile with its own history (`--no-share-history`) belong to its slot. Everything else, shared-history sessions included, is attributed with the switch history in `claude-swap.log`: each response goes to the account that was active when it was made. The log rotates (1 MB × 3), so usage older than the oldest logged switch is attributed to that switch's *from* account. Only local Claude Code usage is counted — other machines and claude.ai chat are not.
 
 ### Refresh expired tokens
 
