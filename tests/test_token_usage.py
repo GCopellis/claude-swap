@@ -295,7 +295,7 @@ class TestTokensCommand:
 
     def test_json_by_account(self, temp_home, capsys):
         self._seed(temp_home)
-        cli._tokens_command(["--json"])
+        cli._tokens_command(["--by", "account", "--json"])
         payload = json.loads(capsys.readouterr().out)
         rows = {r["key"]: r for r in payload["rows"]}
         assert rows["1: a@x.com"]["inputTokens"] == 100
